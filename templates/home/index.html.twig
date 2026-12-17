@@ -1,20 +1,302 @@
+{# Hérite de la structure générale (navbar, CSS, footer) définie dans base.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
+{# Remplit le bloc <title> de base.html.twig #}
+{% block title %}SymfonyCine - Découvrez des films{% endblock %}
 
+{# Remplit le bloc principal <main> de base.html.twig #}
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <!-- Hero Section : bannière d'en-tête de la page -->
+    <section class="hero-section text-center">
+        <div class="container">
+            <h1 class="hero-title">
+                <i class="bi bi-film me-2"></i>SymfonyCine
+            </h1>
+            <p class="hero-subtitle">Découvrez les meilleurs films grâce à l'API TMDb</p>
+        </div>
+    </section>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    <!-- Barre de recherche -->
+    <section id="recherche" class="mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h3 class="section-title mb-4">
+                            <i class="bi bi-search me-2"></i>Rechercher un film
+                        </h3>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/var/www/html/SymfonyCine/src/Controller/HomeController.php</code></li>
-        <li>Your template at <code>/var/www/html/SymfonyCine/templates/home/index.html.twig</code></li>
-    </ul>
-</div>
+                        {# path('app_tmdb_search') génère l'URL de la route de recherche ; method="GET" envoie ?movie_name=... #}
+                        <form action="{{ path('app_tmdb_search') }}" method="GET" class="search-form d-flex" role="search">
+                            <input
+                                type="text"
+                                name="movie_name"
+                                {# app.request.query.get('movie_name') garde le texte saisi dans l'URL après soumission #}
+                                value="{{ app.request.query.get('movie_name') }}"
+                                class="form-control form-control-lg"
+                                placeholder="Entrez le nom d'un film (ex: Inception, Matrix, Titanic...)"
+                                required
+                                autocomplete="off"
+                            >
+                            <button type="submit" class="btn btn-light btn-lg px-4">
+                                <i class="bi bi-search me-2"></i>Rechercher
+                            </button>
+                        </form>
+
+                        <p class="text-muted text-center mt-3 mb-0">
+                            <small>Essayez : <strong>Inception</strong>, <strong>Matrix</strong>, <strong>Avatar</strong>, <strong>Interstellar</strong>...</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Films à l'affiche (Discover) : affiché uniquement si discover_movies existe et n'est pas vide -->
+    {% if discover_movies is defined and discover_movies|length > 0 %}
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">
+                <i class="bi bi-collection-play me-2"></i>Films à l'affiche
+            </h2>
+            {# |length retourne le nombre d'éléments dans le tableau discover_movies #}
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                {{ discover_movies|length }} films trouvés
+            </span>
+        </div>
+
+        <div class="row g-4">
+            {# Boucle sur chaque film retourné par TMDb #}
+            {% for movie in discover_movies %}
+                {# {% set ... %} crée des variables locales pratiques dans la boucle #}
+                {% set posterPath = movie.poster_path %}
+                {% set movieId = movie.id %}
+
+                <div class="col-6 col-sm-4 col-md-3 col-lg-2 col-xl-2">
+                    <article class="movie-card h-100">
+                        {# Si le film a une affiche, on construit l'URL complète avec le préfixe image TMDb #}
+                        {% if posterPath %}
+                            <a href="{{ path('app_tmdb_searchid', { id: movieId }) }}">
+                                <img
+                                    src="{{ tmdb_url_image_prefix }}{{ posterPath }}"
+                                    alt="{{ movie.title|escape('html_attr') }}"
+                                    class="movie-poster"
+                                    loading="lazy"
+                                >
+                            </a>
+                        {% else %}
+                            {# Sinon, on affiche une image de remplacement (icône film) #}
+                            <div class="movie-poster bg-secondary d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #e2e8f0, #cbd5e1);">
+                                <i class="bi bi-film text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+
+                        <div class="movie-info">
+                            {# Lien vers la page de détail du film via son ID #}
+                            <a href="{{ path('app_tmdb_searchid', { id: movieId }) }}" class="text-decoration-none text-dark">
+                                <h3 class="movie-title">{{ movie.title|escape }}</h3>
+                            </a>
+
+                            <div class="movie-meta">
+                                {# Note moyenne (affichée uniquement si > 0) #}
+                                {% if movie.vote_average is defined and movie.vote_average > 0 %}
+                                    <span class="rating-badge">
+                                        <i class="bi bi-star-fill"></i>
+                                        {# Formate le nombre avec 1 décimale et une virgule #}
+                                        {{ movie.vote_average|number_format(1, '.', ',') }}
+                                    </span>
+                                {% endif %}
+
+                                {# Année de sortie extraite de release_date #}
+                                {% if movie.release_date is defined and movie.release_date %}
+                                    <span class="release-date">
+                                        <i class="bi bi-calendar3"></i>
+                                        {{ movie.release_date|date('Y') }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Résultats de recherche : affiché quand search_results contient au moins 1 film -->
+    {% if search_results is defined and search_results|length > 0 %}
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">
+                <i class="bi bi-search-heart me-2"></i>Résultats de recherche
+            </h2>
+            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                {{ search_results|length }} résultat(s)
+            </span>
+        </div>
+
+        <div class="row g-4">
+            {% for movie in search_results %}
+                {% set posterPath = movie.poster_path %}
+                {% set movieId = movie.id %}
+                <div class="col-6 col-sm-4 col-md-3 col-lg-2 col-xl-2">
+                    <article class="movie-card h-100">
+                        {% if posterPath %}
+                            <a href="{{ path('app_tmdb_searchid', { id: movieId }) }}">
+                                <img
+                                    src="{{ tmdb_url_image_prefix }}{{ posterPath }}"
+                                    alt="{{ movie.title|escape('html_attr') }}"
+                                    class="movie-poster"
+                                    loading="lazy"
+                                >
+                            </a>
+                        {% else %}
+                            <div class="movie-poster bg-secondary d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #e2e8f0, #cbd5e1);">
+                                <i class="bi bi-film text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+
+                        <div class="movie-info">
+                            <a href="{{ path('app_tmdb_searchid', { id: movieId }) }}" class="text-decoration-none text-dark">
+                                <h3 class="movie-title">{{ movie.title|escape }}</h3>
+                            </a>
+                            <div class="movie-meta">
+                                {% if movie.vote_average is defined and movie.vote_average > 0 %}
+                                    <span class="rating-badge">
+                                        <i class="bi bi-star-fill"></i>
+                                        {{ movie.vote_average|number_format(1, '.', ',') }}
+                                    </span>
+                                {% endif %}
+                                {% if movie.release_date is defined and movie.release_date %}
+                                    <span class="release-date">
+                                        <i class="bi bi-calendar3"></i>
+                                        {{ movie.release_date|date('Y') }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# Cas où une recherche a été lancée (search_results existe), mais n'a rien trouvé (longueur 0) #}
+    {% elseif search_results is defined and search_results|length == 0 %}
+    <section class="mb-5">
+        <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <h3 class="mt-3">Aucun film trouvé</h3>
+            <p class="mt-2">Essayez avec un autre terme de recherche.</p>
+            <a href="{{ path('app_tmdb') }}" class="btn btn-primary mt-3">
+                <i class="bi bi-arrow-left me-2"></i>Retour à l'accueil
+            </a>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Résultat par ID (détail d'un film) -->
+    {% if search_results_id is defined and search_results_id|length > 0 %}
+        {# On récupère le premier (et unique) film du tableau search_results_id #}
+        {% set movie = search_results_id[0] %}
+        <section class="mb-5">
+            <div class="row g-5 align-items-start">
+                <!-- Colonne gauche : affiche du film -->
+                <div class="col-12 col-md-4 text-center">
+                    {% if movie.poster_path %}
+                        <img
+                            src="{{ tmdb_url_image_prefix }}{{ movie.poster_path }}"
+                            alt="{{ movie.title|escape('html_attr') }}"
+                            class="movie-detail-poster img-fluid"
+                            style="max-width: 300px;"
+                        >
+                    {% else %}
+                        <div class="movie-poster bg-secondary d-flex align-items-center justify-content-center mx-auto" style="max-width: 300px; aspect-ratio: 2/3; border-radius: 16px; background: linear-gradient(135deg, #e2e8f0, #cbd5e1);">
+                            <i class="bi bi-film text-muted" style="font-size: 5rem;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Colonne droite : informations détaillées -->
+                <div class="col-12 col-md-8">
+                    <h1 class="movie-detail-title">{{ movie.title|escape }}</h1>
+
+                    <div class="movie-detail-meta">
+                        {# Note sur 10 #}
+                        {% if movie.vote_average is defined and movie.vote_average > 0 %}
+                            <span class="rating-badge fs-6 px-3 py-2">
+                                <i class="bi bi-star-fill"></i>
+                                {{ movie.vote_average|number_format(1, '.', ',') }} / 10
+                            </span>
+                        {% endif %}
+
+                        {# Date de sortie complète au format JJ/MM/AAAA #}
+                        {% if movie.release_date is defined and movie.release_date %}
+                            <span>
+                                <i class="bi bi-calendar3"></i>
+                                Sortie : {{ movie.release_date|date('d/m/Y') }}
+                            </span>
+                        {% endif %}
+
+                        {# Nombre de votes avec séparateur d'espace pour les milliers #}
+                        {% if movie.vote_count is defined and movie.vote_count > 0 %}
+                            <span>
+                                <i class="bi bi-people"></i>
+                                {{ movie.vote_count|number_format(0, '.', ' ') }} votes
+                            </span>
+                        {% endif %}
+
+                        {# Langue originale en majuscules #}
+                        {% if movie.original_language is defined %}
+                            <span>
+                                <i class="bi bi-translate"></i>
+                                Langue : {{ movie.original_language|upper }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {# Synopsis du film #}
+                    {% if movie.overview is defined and movie.overview %}
+                        <h3 class="section-title mt-4">
+                            <i class="bi bi-card-text me-2"></i>Synopsis
+                        </h3>
+                        <p class="overview-text">{{ movie.overview }}</p>
+                    {% endif %}
+
+                    {# Liste des genres du film #}
+                    {% if movie.genres is defined and movie.genres|length > 0 %}
+                        <h3 class="section-title mt-4">
+                            <i class="bi bi-tags me-2"></i>Genres
+                        </h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for genre in movie.genres %}
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                    {{ genre.name }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <a href="{{ path('app_tmdb') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left me-2"></i>Retour à l'accueil
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Message général si aucune des 3 listes n'a de données à afficher -->
+    {% if (discover_movies is not defined or discover_movies|length == 0)
+        and (search_results is not defined or search_results|length == 0)
+        and (search_results_id is not defined or search_results_id|length == 0) %}
+    <section class="text-center py-5">
+        <div class="empty-state">
+            <i class="bi bi-film"></i>
+            <h3>Aucun film à afficher</h3>
+            <p class="text-muted">Vérifiez votre connexion à l'API TMDb ou essayez une recherche.</p>
+        </div>
+    </section>
+    {% endif %}
 {% endblock %}
