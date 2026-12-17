@@ -38,7 +38,7 @@ class TMDApiService
             ],
             'query' => [
                 'query' => $term,
-                'language' => 'fr-FR', // Résultats en français
+                'language' => 'fr-FR',
             ],
         ]);
 
@@ -61,7 +61,7 @@ class TMDApiService
             ],
             'query' => [
                 'language' => 'fr-FR',
-                'sort_by' => 'popularity.desc', // Tri par popularité
+                'sort_by' => 'popularity.desc',
                 'include_adult' => 'false',
                 'include_video' => 'false',
                 'page' => 1,
@@ -88,11 +88,10 @@ class TMDApiService
             ],
             'query' => [
                 'language' => 'fr-FR',
-                'append_to_response' => 'credits,videos', // Infos supplémentaires
+                'append_to_response' => 'credits,videos',
             ],
         ]);
 
-        // L'API renvoie directement l'objet film (pas dans 'results')
         return $response->toArray();
     }
 }

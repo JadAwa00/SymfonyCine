@@ -21,7 +21,7 @@ final class MovieController extends AbstractController
     {
         $discoverMovies = $tmdbService->discover();
 
-        return $this->render('home/index.html.twig', [
+        return $this->render('movie/index.html.twig', [
             'controller_name' => 'MovieController',
             'discover_movies' => $discoverMovies,
             'tmdb_url_image_prefix' => $_ENV['TMDB_URL_IMAGE_PREFIX'] ?? $_SERVER['TMDB_URL_IMAGE_PREFIX'] ?? self::TMDB_IMAGE_PREFIX,
@@ -37,7 +37,7 @@ final class MovieController extends AbstractController
         $movieName = trim((string) $request->query->get('movie_name', ''));
         $search = $movieName !== '' ? $tmdbService->search($movieName) : [];
 
-        return $this->render('home/index.html.twig', [
+        return $this->render('movie/index.html.twig', [
             'controller_name' => 'MovieController',
             'search_results' => $search,
             'tmdb_url_image_prefix' => $_ENV['TMDB_URL_IMAGE_PREFIX'] ?? $_SERVER['TMDB_URL_IMAGE_PREFIX'] ?? self::TMDB_IMAGE_PREFIX,
@@ -52,7 +52,7 @@ final class MovieController extends AbstractController
     {
         $movie = $tmdbService->getById($id);
 
-        return $this->render('home/index.html.twig', [
+        return $this->render('movie/index.html.twig', [
             'controller_name' => 'MovieController',
             'search_results_id' => !empty($movie) ? [$movie] : [],
             'tmdb_url_image_prefix' => $_ENV['TMDB_URL_IMAGE_PREFIX'] ?? $_SERVER['TMDB_URL_IMAGE_PREFIX'] ?? self::TMDB_IMAGE_PREFIX,
