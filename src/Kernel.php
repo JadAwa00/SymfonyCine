@@ -1,19 +1,20 @@
 <?php
 
-namespace App;
+    namespace App;
 
-use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
-use Symfony\Component\HttpKernel\Kernel as BaseKernel;
+    use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+    use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 
-class Kernel extends BaseKernel
-{
-    use MicroKernelTrait;
-
-    /**
-     * @return list<string> An array of allowed values for APP_ENV
-     */
-    private function getAllowedEnvs(): array
+    class Kernel extends BaseKernel
     {
-        return ['prod', 'dev', 'test'];
+        use MicroKernelTrait;
+
+        /**
+         * @return list<string> An array of allowed values for APP_ENV
+         */
+        private function getAllowedEnvs(): array
+        {
+            return ['prod', 'dev', 'test'];
+        }
     }
-}
+?>
